@@ -1,0 +1,277 @@
+# Décompression des instructions de seize bits vers leur équivalent pleine
+# largeur. Le décodeur du cœur reste inchangé : il ne voit que des instructions
+# de trente-deux bits.
+#
+# Chaque entrée nomme l'instruction de base et dit d'où viennent ses champs.
+# Les immédiats utilisent la même syntaxe que `config/isa_layout.toml` : les
+# bits de l'encodage compressé sont recollés en une valeur, que le générateur
+# replace ensuite dans le format de l'instruction de base.
+#
+# L'ordre compte : le décodage est une chaîne de priorité, donc un encodage
+# inclus dans un autre doit venir en premier. `tools/check_data.py` le vérifie.
+
+# Champs de registre de l'encodage compressé. `offset` traduit les champs de
+# trois bits, qui ne peuvent désigner que x8 à x15.
+[fields.rd_rs1]
+msb = 11
+lsb = 7
+[fields.rs2]
+msb = 6
+lsb = 2
+[fields.rd_rs1_short]
+msb = 9
+lsb = 7
+offset = 8
+[fields.rs2_short]
+msb = 4
+lsb = 2
+offset = 8
+
+# --- Encodages les plus spécifiques -----------------------------------------
+
+[instructions.C_EBREAK]
+base = "EBREAK"
+
+[instructions.C_JALR]
+base = "JALR"
+rd = 1
+rs1 = "rd_rs1"
+
+[instructions.C_JR]
+base = "JALR"
+rd = 0
+rs1 = "rd_rs1"
+# rs1 nul est réservé : ce serait un saut vers x0.
+reserved_when_zero = ["rs1"]
+
+# C.NOP n'a pas d'entrée : c'est C.ADDI avec rd nul, que l'expansion traite
+# déjà correctement. Les encodages voisins, à rd nul et immédiat non nul, sont
+# des HINT qui doivent conserver leur immédiat.
+
+[instructions.C_ADDI16SP]
+base = "ADDI"
+rd = 2
+rs1 = 2
+reserved_when_zero = ["immediate"]
+immediate = { signed = true, sign_source = 12, parts = [
+  { source_msb = 12, source_lsb = 12, destination_lsb = 9 },
+  { source_msb = 6, source_lsb = 6, destination_lsb = 4 },
+  { source_msb = 5, source_lsb = 5, destination_lsb = 6 },
+  { source_msb = 4, source_lsb = 3, destination_lsb = 7 },
+  { source_msb = 2, source_lsb = 2, destination_lsb = 5 },
+] }
+
+# --- Arithmétique et constantes ---------------------------------------------
+
+[instructions.C_ADDI4SPN]
+base = "ADDI"
+rd = "rs2_short"
+rs1 = 2
+# Un immédiat nul rendrait l'instruction indistinguable du demi-mot vide.
+reserved_when_zero = ["immediate"]
+immediate = { parts = [
+  { source_msb = 12, source_lsb = 11, destination_lsb = 4 },
+  { source_msb = 10, source_lsb = 7, destination_lsb = 6 },
+  { source_msb = 6, source_lsb = 6, destination_lsb = 2 },
+  { source_msb = 5, source_lsb = 5, destination_lsb = 3 },
+] }
+
+[instructions.C_ADDI]
+base = "ADDI"
+rd = "rd_rs1"
+rs1 = "rd_rs1"
+immediate = { signed = true, sign_source = 12, parts = [
+  { source_msb = 12, source_lsb = 12, destination_lsb = 5 },
+  { source_msb = 6, source_lsb = 2, destination_lsb = 0 },
+] }
+
+[instructions.C_LI]
+base = "ADDI"
+rd = "rd_rs1"
+rs1 = 0
+immediate = { signed = true, sign_source = 12, parts = [
+  { source_msb = 12, source_lsb = 12, destination_lsb = 5 },
+  { source_msb = 6, source_lsb = 2, destination_lsb = 0 },
+] }
+
+[instructions.C_LUI]
+base = "LUI"
+rd = "rd_rs1"
+reserved_when_zero = ["immediate"]
+immediate = { signed = true, sign_source = 12, parts = [
+  { source_msb = 12, source_lsb = 12, destination_lsb = 17 },
+  { source_msb = 6, source_lsb = 2, destination_lsb = 12 },
+] }
+
+[instructions.C_ANDI]
+base = "ANDI"
+rd = "rd_rs1_short"
+rs1 = "rd_rs1_short"
+immediate = { signed = true, sign_source = 12, parts = [
+  { source_msb = 12, source_lsb = 12, destination_lsb = 5 },
+  { source_msb = 6, source_lsb = 2, destination_lsb = 0 },
+] }
+
+# --- Décalages ---------------------------------------------------------------
+#
+# Sur RV32, le bit 12 appartient au masque de l'encodage : un décalage de plus
+# de trente et une positions ne correspond donc à aucune instruction.
+
+[instructions.C_SLLI]
+base = "SLLI"
+rd = "rd_rs1"
+rs1 = "rd_rs1"
+immediate = { parts = [
+  { source_msb = 6, source_lsb = 2, destination_lsb = 0 },
+] }
+
+[instructions.C_SRLI]
+base = "SRLI"
+rd = "rd_rs1_short"
+rs1 = "rd_rs1_short"
+immediate = { parts = [
+  { source_msb = 6, source_lsb = 2, destination_lsb = 0 },
+] }
+
+[instructions.C_SRAI]
+base = "SRAI"
+rd = "rd_rs1_short"
+rs1 = "rd_rs1_short"
+immediate = { parts = [
+  { source_msb = 6, source_lsb = 2, destination_lsb = 0 },
+] }
+
+# --- Opérations registre à registre ------------------------------------------
+
+[instructions.C_MV]
+base = "ADD"
+rd = "rd_rs1"
+rs1 = 0
+rs2 = "rs2"
+
+[instructions.C_ADD]
+base = "ADD"
+rd = "rd_rs1"
+rs1 = "rd_rs1"
+rs2 = "rs2"
+
+[instructions.C_SUB]
+base = "SUB"
+rd = "rd_rs1_short"
+rs1 = "rd_rs1_short"
+rs2 = "rs2_short"
+
+[instructions.C_XOR]
+base = "XOR"
+rd = "rd_rs1_short"
+rs1 = "rd_rs1_short"
+rs2 = "rs2_short"
+
+[instructions.C_OR]
+base = "OR"
+rd = "rd_rs1_short"
+rs1 = "rd_rs1_short"
+rs2 = "rs2_short"
+
+[instructions.C_AND]
+base = "AND"
+rd = "rd_rs1_short"
+rs1 = "rd_rs1_short"
+rs2 = "rs2_short"
+
+# --- Accès mémoire -----------------------------------------------------------
+
+[instructions.C_LW]
+base = "LW"
+rd = "rs2_short"
+rs1 = "rd_rs1_short"
+immediate = { parts = [
+  { source_msb = 12, source_lsb = 10, destination_lsb = 3 },
+  { source_msb = 6, source_lsb = 6, destination_lsb = 2 },
+  { source_msb = 5, source_lsb = 5, destination_lsb = 6 },
+] }
+
+[instructions.C_SW]
+base = "SW"
+rs1 = "rd_rs1_short"
+rs2 = "rs2_short"
+immediate = { parts = [
+  { source_msb = 12, source_lsb = 10, destination_lsb = 3 },
+  { source_msb = 6, source_lsb = 6, destination_lsb = 2 },
+  { source_msb = 5, source_lsb = 5, destination_lsb = 6 },
+] }
+
+[instructions.C_LWSP]
+base = "LW"
+rd = "rd_rs1"
+rs1 = 2
+# Charger vers x0 n'aurait aucun effet : l'encodage est réservé.
+reserved_when_zero = ["rd"]
+immediate = { parts = [
+  { source_msb = 12, source_lsb = 12, destination_lsb = 5 },
+  { source_msb = 6, source_lsb = 4, destination_lsb = 2 },
+  { source_msb = 3, source_lsb = 2, destination_lsb = 6 },
+] }
+
+[instructions.C_SWSP]
+base = "SW"
+rs1 = 2
+rs2 = "rs2"
+immediate = { parts = [
+  { source_msb = 12, source_lsb = 9, destination_lsb = 2 },
+  { source_msb = 8, source_lsb = 7, destination_lsb = 6 },
+] }
+
+# --- Sauts et branchements ---------------------------------------------------
+
+[instructions.C_J]
+base = "JAL"
+rd = 0
+immediate = { signed = true, sign_source = 12, parts = [
+  { source_msb = 12, source_lsb = 12, destination_lsb = 11 },
+  { source_msb = 11, source_lsb = 11, destination_lsb = 4 },
+  { source_msb = 10, source_lsb = 9, destination_lsb = 8 },
+  { source_msb = 8, source_lsb = 8, destination_lsb = 10 },
+  { source_msb = 7, source_lsb = 7, destination_lsb = 6 },
+  { source_msb = 6, source_lsb = 6, destination_lsb = 7 },
+  { source_msb = 5, source_lsb = 3, destination_lsb = 1 },
+  { source_msb = 2, source_lsb = 2, destination_lsb = 5 },
+] }
+
+[instructions.C_JAL]
+base = "JAL"
+rd = 1
+immediate = { signed = true, sign_source = 12, parts = [
+  { source_msb = 12, source_lsb = 12, destination_lsb = 11 },
+  { source_msb = 11, source_lsb = 11, destination_lsb = 4 },
+  { source_msb = 10, source_lsb = 9, destination_lsb = 8 },
+  { source_msb = 8, source_lsb = 8, destination_lsb = 10 },
+  { source_msb = 7, source_lsb = 7, destination_lsb = 6 },
+  { source_msb = 6, source_lsb = 6, destination_lsb = 7 },
+  { source_msb = 5, source_lsb = 3, destination_lsb = 1 },
+  { source_msb = 2, source_lsb = 2, destination_lsb = 5 },
+] }
+
+[instructions.C_BEQZ]
+base = "BEQ"
+rs1 = "rd_rs1_short"
+rs2 = 0
+immediate = { signed = true, sign_source = 12, parts = [
+  { source_msb = 12, source_lsb = 12, destination_lsb = 8 },
+  { source_msb = 11, source_lsb = 10, destination_lsb = 3 },
+  { source_msb = 6, source_lsb = 5, destination_lsb = 6 },
+  { source_msb = 4, source_lsb = 3, destination_lsb = 1 },
+  { source_msb = 2, source_lsb = 2, destination_lsb = 5 },
+] }
+
+[instructions.C_BNEZ]
+base = "BNE"
+rs1 = "rd_rs1_short"
+rs2 = 0
+immediate = { signed = true, sign_source = 12, parts = [
+  { source_msb = 12, source_lsb = 12, destination_lsb = 8 },
+  { source_msb = 11, source_lsb = 10, destination_lsb = 3 },
+  { source_msb = 6, source_lsb = 5, destination_lsb = 6 },
+  { source_msb = 4, source_lsb = 3, destination_lsb = 1 },
+  { source_msb = 2, source_lsb = 2, destination_lsb = 5 },
+] }

@@ -1,0 +1,670 @@
+[instructions.LUI]
+format = "U"
+alu_operation = "ADD"
+operand_a = "ZERO"
+operand_b = "IMMEDIATE"
+writeback = "ALU"
+register_write = true
+
+[instructions.AUIPC]
+format = "U"
+alu_operation = "ADD"
+operand_a = "PC"
+operand_b = "IMMEDIATE"
+writeback = "ALU"
+register_write = true
+
+[instructions.JAL]
+format = "J"
+alu_operation = "ADD"
+operand_a = "PC"
+operand_b = "IMMEDIATE"
+writeback = "LINK"
+register_write = true
+branch = "ALWAYS"
+
+[instructions.JALR]
+format = "I"
+alu_operation = "ADD"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "LINK"
+register_write = true
+branch = "JALR"
+
+[instructions.BEQ]
+format = "B"
+alu_operation = "ADD"
+operand_a = "PC"
+operand_b = "IMMEDIATE"
+branch = "EQ"
+
+[instructions.BNE]
+format = "B"
+alu_operation = "ADD"
+operand_a = "PC"
+operand_b = "IMMEDIATE"
+branch = "NE"
+
+[instructions.BLT]
+format = "B"
+alu_operation = "ADD"
+operand_a = "PC"
+operand_b = "IMMEDIATE"
+branch = "LT"
+
+[instructions.BGE]
+format = "B"
+alu_operation = "ADD"
+operand_a = "PC"
+operand_b = "IMMEDIATE"
+branch = "GE"
+
+[instructions.BLTU]
+format = "B"
+alu_operation = "ADD"
+operand_a = "PC"
+operand_b = "IMMEDIATE"
+branch = "LTU"
+
+[instructions.BGEU]
+format = "B"
+alu_operation = "ADD"
+operand_a = "PC"
+operand_b = "IMMEDIATE"
+branch = "GEU"
+
+[instructions.LB]
+format = "I"
+alu_operation = "ADD"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "MEMORY"
+register_write = true
+memory_operation = "LOAD"
+memory_size = "BYTE"
+
+[instructions.LBU]
+format = "I"
+alu_operation = "ADD"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "MEMORY"
+register_write = true
+memory_operation = "LOAD"
+memory_size = "BYTE"
+load_unsigned = true
+
+[instructions.LH]
+format = "I"
+alu_operation = "ADD"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "MEMORY"
+register_write = true
+memory_operation = "LOAD"
+memory_size = "HALF"
+
+[instructions.LHU]
+format = "I"
+alu_operation = "ADD"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "MEMORY"
+register_write = true
+memory_operation = "LOAD"
+memory_size = "HALF"
+load_unsigned = true
+
+[instructions.LW]
+format = "I"
+alu_operation = "ADD"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "MEMORY"
+register_write = true
+memory_operation = "LOAD"
+memory_size = "WORD"
+
+[instructions.SB]
+format = "S"
+alu_operation = "ADD"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+memory_operation = "STORE"
+memory_size = "BYTE"
+
+[instructions.SH]
+format = "S"
+alu_operation = "ADD"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+memory_operation = "STORE"
+memory_size = "HALF"
+
+[instructions.SW]
+format = "S"
+alu_operation = "ADD"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+memory_operation = "STORE"
+memory_size = "WORD"
+
+[instructions.FENCE]
+format = "I"
+system_operation = "FENCE"
+
+# FENCE.I ordonne le fetch vis-à-vis des écritures de données. Ce cœur n'a ni
+# cache d'instructions ni tampon de fetch, et sa mémoire d'instructions est
+# distincte de sa mémoire de données : la contrainte est déjà satisfaite en
+# permanence. L'instruction doit néanmoins être reconnue plutôt qu'illégale.
+[instructions.FENCE_I]
+format = "I"
+system_operation = "FENCE_I"
+
+[instructions.ECALL]
+format = "SYSTEM"
+system_operation = "ECALL"
+
+[instructions.EBREAK]
+format = "SYSTEM"
+system_operation = "EBREAK"
+
+[instructions.MRET]
+format = "SYSTEM"
+system_operation = "MRET"
+
+[instructions.CSRRW]
+format = "CSR"
+writeback = "CSR"
+register_write = true
+csr_operation = "WRITE"
+
+[instructions.CSRRS]
+format = "CSR"
+writeback = "CSR"
+register_write = true
+csr_operation = "SET"
+
+[instructions.CSRRC]
+format = "CSR"
+writeback = "CSR"
+register_write = true
+csr_operation = "CLEAR"
+
+[instructions.CSRRWI]
+format = "CSR"
+writeback = "CSR"
+register_write = true
+csr_operation = "WRITE"
+csr_source = "IMMEDIATE"
+
+[instructions.CSRRSI]
+format = "CSR"
+writeback = "CSR"
+register_write = true
+csr_operation = "SET"
+csr_source = "IMMEDIATE"
+
+[instructions.CSRRCI]
+format = "CSR"
+writeback = "CSR"
+register_write = true
+csr_operation = "CLEAR"
+csr_source = "IMMEDIATE"
+
+[instructions.ADDI]
+format = "I"
+alu_operation = "ADD"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "ALU"
+register_write = true
+
+[instructions.ADD]
+format = "R"
+alu_operation = "ADD"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "ALU"
+register_write = true
+
+[instructions.SUB]
+format = "R"
+alu_operation = "SUB"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "ALU"
+register_write = true
+
+[instructions.SLTI]
+format = "I"
+alu_operation = "SLT"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "ALU"
+register_write = true
+
+[instructions.SLTIU]
+format = "I"
+alu_operation = "SLTU"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "ALU"
+register_write = true
+
+[instructions.XORI]
+format = "I"
+alu_operation = "XOR"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "ALU"
+register_write = true
+
+[instructions.ORI]
+format = "I"
+alu_operation = "OR"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "ALU"
+register_write = true
+
+[instructions.ANDI]
+format = "I"
+alu_operation = "AND"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "ALU"
+register_write = true
+
+[instructions.SLLI]
+format = "I"
+alu_operation = "SLL"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "ALU"
+register_write = true
+
+[instructions.SRLI]
+format = "I"
+alu_operation = "SRL"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "ALU"
+register_write = true
+
+[instructions.SRAI]
+format = "I"
+alu_operation = "SRA"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "ALU"
+register_write = true
+
+[instructions.SLL]
+format = "R"
+alu_operation = "SLL"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "ALU"
+register_write = true
+
+[instructions.SLT]
+format = "R"
+alu_operation = "SLT"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "ALU"
+register_write = true
+
+[instructions.SLTU]
+format = "R"
+alu_operation = "SLTU"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "ALU"
+register_write = true
+
+[instructions.XOR]
+format = "R"
+alu_operation = "XOR"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "ALU"
+register_write = true
+
+[instructions.SRL]
+format = "R"
+alu_operation = "SRL"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "ALU"
+register_write = true
+
+[instructions.SRA]
+format = "R"
+alu_operation = "SRA"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "ALU"
+register_write = true
+
+[instructions.OR]
+format = "R"
+alu_operation = "OR"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "ALU"
+register_write = true
+
+[instructions.AND]
+format = "R"
+alu_operation = "AND"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "ALU"
+register_write = true
+
+# Extension M. Ces instructions ne passent pas par l'ALU : l'unité dédiée lit
+# directement rs1 et rs2, comme le fait déjà l'unité de branchement.
+
+[instructions.MUL]
+format = "R"
+writeback = "MULDIV"
+register_write = true
+muldiv_operation = "MUL"
+
+[instructions.MULH]
+format = "R"
+writeback = "MULDIV"
+register_write = true
+muldiv_operation = "MULH"
+
+[instructions.MULHSU]
+format = "R"
+writeback = "MULDIV"
+register_write = true
+muldiv_operation = "MULHSU"
+
+[instructions.MULHU]
+format = "R"
+writeback = "MULDIV"
+register_write = true
+muldiv_operation = "MULHU"
+
+[instructions.DIV]
+format = "R"
+writeback = "MULDIV"
+register_write = true
+muldiv_operation = "DIV"
+
+[instructions.DIVU]
+format = "R"
+writeback = "MULDIV"
+register_write = true
+muldiv_operation = "DIVU"
+
+[instructions.REM]
+format = "R"
+writeback = "MULDIV"
+register_write = true
+muldiv_operation = "REM"
+
+[instructions.REMU]
+format = "R"
+writeback = "MULDIV"
+register_write = true
+muldiv_operation = "REMU"
+
+# Extension B (Zba + Zbb + Zbs). Ces instructions réutilisent les sélecteurs
+# d'opérandes de l'ALU : c'est l'unité de destination qui change.
+
+# B : Zba. Décalage court suivi d'une addition, pour l'adressage indexé.
+
+[instructions.SH1ADD]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "SH1ADD"
+
+[instructions.SH2ADD]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "SH2ADD"
+
+[instructions.SH3ADD]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "SH3ADD"
+
+# B : Zbb, formes logiques complémentées.
+
+[instructions.ANDN]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "ANDN"
+
+[instructions.ORN]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "ORN"
+
+[instructions.XNOR]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "XNOR"
+
+# B : Zbb, comptages de bits. Ces opérations sont unaires : leur champ
+# rs2 est figé par l'encodage et l'unité ignore la seconde opérande.
+
+[instructions.CLZ]
+format = "I"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "CLZ"
+
+[instructions.CTZ]
+format = "I"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "CTZ"
+
+[instructions.CPOP]
+format = "I"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "CPOP"
+
+# B : Zbb, minimum et maximum.
+
+[instructions.MAX]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "MAX"
+
+[instructions.MAXU]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "MAXU"
+
+[instructions.MIN]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "MIN"
+
+[instructions.MINU]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "MINU"
+
+# B : Zbb, extensions de signe et de zéro.
+
+[instructions.SEXT_B]
+format = "I"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "SEXT_B"
+
+[instructions.SEXT_H]
+format = "I"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "SEXT_H"
+
+[instructions.ZEXT_H]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "ZEXT_H"
+
+# B : Zbb, rotations. RORI partage l'opération de ROR, seule la source
+# du nombre de positions change.
+
+[instructions.ROL]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "ROL"
+
+[instructions.ROR]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "ROR"
+
+[instructions.RORI]
+format = "I"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "ROR"
+
+# B : Zbb, opérations sur les octets.
+
+[instructions.ORC_B]
+format = "I"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "ORC_B"
+
+[instructions.REV8]
+format = "I"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "REV8"
+
+# B : Zbs, bit unique désigné par la seconde opérande.
+
+[instructions.BCLR]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "BCLR"
+
+[instructions.BCLRI]
+format = "I"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "BCLR"
+
+[instructions.BEXT]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "BEXT"
+
+[instructions.BEXTI]
+format = "I"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "BEXT"
+
+[instructions.BINV]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "BINV"
+
+[instructions.BINVI]
+format = "I"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "BINV"
+
+[instructions.BSET]
+format = "R"
+operand_a = "RS1"
+operand_b = "RS2"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "BSET"
+
+[instructions.BSETI]
+format = "I"
+operand_a = "RS1"
+operand_b = "IMMEDIATE"
+writeback = "BITMANIP"
+register_write = true
+bitmanip_operation = "BSET"

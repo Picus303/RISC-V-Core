@@ -1,0 +1,52 @@
+[core]
+name = "ma"
+xlen = 32
+reset_vector = 0
+instruction_words = 256
+register_addr_size = 5
+register_count = 32
+# Identifiant materiel de ce hart. Il est expose par le CSR mhartid.
+hart_id = 0
+
+[memory]
+# Largeur du bus de données, indépendante de la largeur des registres (XLEN).
+data_width = 32
+word_count = 256
+# Nombre de cycles complets entre l'acceptation et la réponse de la RAM simulée.
+response_latency = 1
+
+[isa]
+extensions = ["I", "M", "B", "C", "Zicsr", "Zifencei"]
+implemented_instructions = [
+    "LUI", "AUIPC", "JAL", "JALR",
+    "BEQ", "BNE", "BLT", "BGE", "BLTU", "BGEU",
+    "LB", "LBU", "LH", "LHU", "LW",
+    "SB", "SH", "SW",
+    "FENCE", "FENCE_I",
+    "ECALL", "EBREAK",
+    "CSRRW", "CSRRS", "CSRRC", "CSRRWI", "CSRRSI", "CSRRCI",
+    "ADDI", "SLTI", "SLTIU", "XORI", "ORI", "ANDI", "SLLI", "SRLI", "SRAI",
+    "ADD", "SUB", "SLL", "SLT", "SLTU", "XOR", "SRL", "SRA", "OR", "AND",
+    "MUL", "MULH", "MULHSU", "MULHU", "DIV", "DIVU", "REM", "REMU",
+    # B : Zba
+    "SH1ADD", "SH2ADD", "SH3ADD",
+    # B : Zbb
+    "ANDN", "ORN", "XNOR",
+    "CLZ", "CTZ", "CPOP",
+    "MAX", "MAXU", "MIN", "MINU",
+    "SEXT_B", "SEXT_H", "ZEXT_H",
+    "ROL", "ROR", "RORI",
+    "ORC_B", "REV8",
+    # B : Zbs
+    "BCLR", "BCLRI", "BEXT", "BEXTI", "BINV", "BINVI", "BSET", "BSETI",
+]
+
+[privileged]
+modes = ["M"]
+implemented_instructions = ["MRET"]
+
+[interrupts]
+# Sources privilégiées présentées au cœur par la plate-forme.
+machine_software = true
+machine_timer = true
+machine_external = true

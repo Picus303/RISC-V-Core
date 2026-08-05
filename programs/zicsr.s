@@ -1,0 +1,14 @@
+    addi x1, x0, 128
+    csrrw x2, mscratch, x1
+    csrrs x3, mscratch, x0
+    csrrc x4, mscratch, x1
+    csrrwi x5, mscratch, 3
+    csrrsi x6, mscratch, 4
+    csrrci x7, mscratch, 1
+    csrrs x8, mscratch, x0
+    csrrsi x9, misa, 0
+    csrrci x11, misa, 0
+    addi x10, x0, 85
+    addi x12, x0, 0
+    csrrs x10, misa, x12
+    csrrs x11, 0x777, x0

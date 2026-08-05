@@ -1,0 +1,81 @@
+[isa]
+instruction_bits = 32
+# IALIGN n'apparaît pas ici : il se déduit des extensions déclarées dans
+# core.toml, et le redéclarer permettrait de le contredire.
+
+[fields.opcode]
+msb = 6
+lsb = 0
+[fields.rd]
+msb = 11
+lsb = 7
+[fields.funct3]
+msb = 14
+lsb = 12
+[fields.rs1]
+msb = 19
+lsb = 15
+[fields.rs2]
+msb = 24
+lsb = 20
+[fields.funct7]
+msb = 31
+lsb = 25
+[fields.csr]
+msb = 31
+lsb = 20
+
+[formats.R]
+fields = ["opcode", "rd", "funct3", "rs1", "rs2", "funct7"]
+[formats.I]
+fields = ["opcode", "rd", "funct3", "rs1"]
+immediate = "I"
+[formats.S]
+fields = ["opcode", "funct3", "rs1", "rs2"]
+immediate = "S"
+[formats.B]
+fields = ["opcode", "funct3", "rs1", "rs2"]
+immediate = "B"
+[formats.U]
+fields = ["opcode", "rd"]
+immediate = "U"
+[formats.J]
+fields = ["opcode", "rd"]
+immediate = "J"
+[formats.CSR]
+fields = ["opcode", "rd", "funct3", "rs1", "csr"]
+[formats.SYSTEM]
+fields = ["opcode"]
+
+[immediates.I]
+signed = true
+sign_source = 31
+parts = [{ source_msb = 31, source_lsb = 20, destination_lsb = 0 }]
+[immediates.S]
+signed = true
+sign_source = 31
+parts = [
+  { source_msb = 11, source_lsb = 7, destination_lsb = 0 },
+  { source_msb = 31, source_lsb = 25, destination_lsb = 5 },
+]
+[immediates.B]
+signed = true
+sign_source = 31
+parts = [
+  { source_msb = 11, source_lsb = 8, destination_lsb = 1 },
+  { source_msb = 30, source_lsb = 25, destination_lsb = 5 },
+  { source_msb = 7, source_lsb = 7, destination_lsb = 11 },
+  { source_msb = 31, source_lsb = 31, destination_lsb = 12 },
+]
+[immediates.U]
+signed = false
+parts = [{ source_msb = 31, source_lsb = 12, destination_lsb = 12 }]
+[immediates.J]
+signed = true
+sign_source = 31
+parts = [
+  { source_msb = 30, source_lsb = 21, destination_lsb = 1 },
+  { source_msb = 20, source_lsb = 20, destination_lsb = 11 },
+  { source_msb = 19, source_lsb = 12, destination_lsb = 12 },
+  { source_msb = 31, source_lsb = 31, destination_lsb = 20 },
+]

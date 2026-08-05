@@ -1,0 +1,302 @@
+# Jeux de sources partagés entre plusieurs cibles.
+#
+# Une entrée contenant "/" est un chemin relatif à la racine du projet ; toute
+# autre entrée désigne un jeu défini ici. L'ordre est conservé à la compilation,
+# ce qui garantit que les packages SystemVerilog précèdent leurs utilisateurs.
+#
+# Les cibles unitaires gardent volontairement une liste explicite : leur
+# minimalisme documente ce dont le module a réellement besoin.
+[source_sets]
+packages = [
+    "rtl/generated/cpu_config_pkg.sv",
+    "rtl/generated/isa_pkg.sv",
+    "rtl/core/csr_pkg.sv",
+]
+
+lib = [
+    "rtl/lib/mux2.sv",
+    "rtl/lib/register_n.sv",
+]
+
+decode = [
+    "rtl/generated/compressed_expander.sv",
+    "rtl/generated/instruction_fields.sv",
+    "rtl/generated/instruction_classifier.sv",
+    "rtl/generated/immediate_decoder.sv",
+    "rtl/generated/control_decoder.sv",
+    "rtl/core/instruction_decoder.sv",
+]
+
+fetch = [
+    "lib",
+    "rtl/core/instruction_aligner.sv",
+    "rtl/core/pc.sv",
+    "rtl/core/fetch_unit.sv",
+]
+
+core = [
+    "packages",
+    "decode",
+    "fetch",
+    "rtl/core/alu.sv",
+    "rtl/core/bitmanip_unit.sv",
+    "rtl/core/mul_div_unit.sv",
+    "rtl/core/branch_unit.sv",
+    "rtl/core/next_pc_unit.sv",
+    "rtl/core/load_store_unit.sv",
+    "rtl/core/csr_unit.sv",
+    "rtl/core/csr_file.sv",
+    "rtl/core/trap_controller.sv",
+    "rtl/core/register_file.sv",
+    "rtl/core/cpu_core.sv",
+]
+
+cpu_sim = [
+    "core",
+    "rtl/memory/instruction_memory_sim.sv",
+    "rtl/memory/data_memory_sim.sv",
+    "rtl/top/cpu_sim_top.sv",
+]
+
+[targets.alu]
+top = "alu"
+test_module = "sim.tests.test_alu"
+sources = ["rtl/generated/cpu_config_pkg.sv", "rtl/core/alu.sv"]
+
+[targets.pc]
+top = "pc"
+test_module = "sim.tests.test_pc"
+sources = ["rtl/generated/cpu_config_pkg.sv", "rtl/generated/isa_pkg.sv", "rtl/lib/mux2.sv", "rtl/lib/register_n.sv", "rtl/core/pc.sv"]
+
+[targets.fetch_decode]
+top = "fetch_decode_sim_top"
+test_module = "sim.tests.test_fetch_decode"
+program = "programs/fetch_decode.s"
+sources = [
+    "rtl/generated/cpu_config_pkg.sv",
+    "rtl/generated/isa_pkg.sv",
+    "fetch",
+    "decode",
+    "rtl/memory/instruction_memory_sim.sv",
+    "rtl/top/fetch_decode_sim_top.sv",
+]
+
+[targets.bitmanip]
+top = "bitmanip_unit"
+test_module = "sim.tests.test_bitmanip_unit"
+sources = ["rtl/generated/cpu_config_pkg.sv", "rtl/core/bitmanip_unit.sv"]
+
+[targets.mul_div]
+top = "mul_div_unit"
+test_module = "sim.tests.test_mul_div_unit"
+sources = ["rtl/generated/cpu_config_pkg.sv", "rtl/core/mul_div_unit.sv"]
+
+[targets.instruction_aligner]
+top = "instruction_aligner_sim_top"
+test_module = "sim.tests.test_instruction_aligner"
+sources = [
+    "rtl/generated/cpu_config_pkg.sv",
+    "rtl/generated/isa_pkg.sv",
+    "rtl/core/instruction_aligner.sv",
+    "rtl/top/instruction_aligner_sim_top.sv",
+]
+
+[targets.compressed_expander]
+top = "compressed_expander"
+test_module = "sim.tests.test_compressed_expander"
+sources = [
+    "rtl/generated/cpu_config_pkg.sv",
+    "rtl/generated/isa_pkg.sv",
+    "rtl/generated/compressed_expander.sv",
+]
+
+[targets.register_file]
+top = "register_file"
+test_module = "sim.tests.test_register_file"
+sources = ["rtl/generated/cpu_config_pkg.sv", "rtl/core/register_file.sv"]
+
+[targets.csr_file]
+top = "csr_file"
+test_module = "sim.tests.test_csr_file"
+sources = [
+    "rtl/generated/cpu_config_pkg.sv",
+    "rtl/generated/isa_pkg.sv",
+    "rtl/core/csr_pkg.sv",
+    "rtl/core/csr_file.sv",
+]
+
+[targets.csr_unit]
+top = "csr_unit"
+test_module = "sim.tests.test_csr_unit"
+sources = ["rtl/generated/cpu_config_pkg.sv", "rtl/core/csr_unit.sv"]
+
+[targets.trap_controller]
+top = "trap_controller"
+test_module = "sim.tests.test_trap_controller"
+sources = [
+    "rtl/generated/cpu_config_pkg.sv",
+    "rtl/generated/isa_pkg.sv",
+    "rtl/core/csr_pkg.sv",
+    "rtl/core/trap_controller.sv",
+]
+
+[targets.load_store]
+top = "load_store_unit"
+test_module = "sim.tests.test_load_store_unit"
+sources = ["rtl/generated/cpu_config_pkg.sv", "rtl/core/load_store_unit.sv"]
+
+[targets.data_memory]
+top = "data_memory_sim"
+test_module = "sim.tests.test_data_memory_sim"
+sources = ["rtl/generated/cpu_config_pkg.sv", "rtl/memory/data_memory_sim.sv"]
+
+[targets.control_flow]
+top = "control_flow_sim_top"
+test_module = "sim.tests.test_control_flow"
+sources = [
+    "rtl/generated/cpu_config_pkg.sv",
+    "rtl/generated/isa_pkg.sv",
+    "rtl/core/branch_unit.sv",
+    "rtl/core/next_pc_unit.sv",
+    "rtl/top/control_flow_sim_top.sv",
+]
+
+[targets.cpu]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu"
+program = "programs/program1.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_alu]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_alu"
+program = "programs/alu_rv32i.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_loads]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_loads"
+program = "programs/loads.s"
+data = "programs/loads_data.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_stores]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_stores"
+program = "programs/stores.s"
+data = "programs/stores_data.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_muldiv]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_muldiv"
+program = "programs/muldiv.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_muldiv_interrupt]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_muldiv_interrupt"
+program = "programs/muldiv_interrupt.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_bitmanip_zba]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_bitmanip"
+program = "programs/bitmanip_zba.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_bitmanip_zbb]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_bitmanip_zbb"
+program = "programs/bitmanip_zbb.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_bitmanip_zbs]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_bitmanip_zbs"
+program = "programs/bitmanip_zbs.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_compressed]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_compressed"
+program = "programs/compressed.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_compressed_control_flow]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_compressed_control_flow"
+program = "programs/compressed_control_flow.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_compressed_trap]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_compressed_trap"
+program = "programs/compressed_trap.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_control_flow]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_control_flow"
+program = "programs/control_flow.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_zicsr]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_zicsr"
+program = "programs/zicsr.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_fence]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_fence"
+program = "programs/fence.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_fence_i]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_fence_i"
+program = "programs/fence_i.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_trap_illegal]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_trap_illegal"
+program = "programs/trap_illegal.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_system_traps]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_system_traps"
+program = "programs/system_traps.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_mret]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_mret"
+program = "programs/mret.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_alignment_traps]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_alignment_traps"
+program = "programs/alignment_traps.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_access_faults]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_access_faults"
+program = "programs/access_faults.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_machine_external_interrupt]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_machine_external_interrupt"
+program = "programs/machine_external_interrupt.s"
+sources = ["cpu_sim"]
+
+[targets.cpu_machine_interrupts]
+top = "cpu_sim_top"
+test_module = "sim.tests.test_cpu_machine_interrupts"
+program = "programs/machine_interrupts.s"
+sources = ["cpu_sim"]

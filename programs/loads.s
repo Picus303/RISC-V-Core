@@ -1,0 +1,11 @@
+    addi x1, x0, 4
+    lbu x2, 0(x1)
+    lb x3, 2(x1)
+    lbu x4, 2(x1)
+    lb x5, 3(x1)
+    lbu x6, 3(x1)
+    lh x7, 0(x1)
+    lh x8, 2(x1)
+    lhu x9, 2(x1)
+    lw x10, 0(x1)
+    lh x11, 1(x1)
